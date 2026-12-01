@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parser dan Validator NIK KTP Offline - Cek Struktur 16 Digit Tanpa Upload</title>
+<meta name="description" content="Decode dan validasi struktur 16 digit NIK KTP langsung di browser. Membaca provinsi, kabupaten, kecamatan (Kemendagri), tanggal lahir, dan jenis kelamin tanpa mengirim NIK ke server.">
+<link rel="canonical" href="https://ktp-kit.khusyasy.my.id/nik">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ktp-kit">
+<meta property="og:url" content="https://ktp-kit.khusyasy.my.id/nik">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Parser dan Validator NIK KTP Offline - Cek Struktur 16 Digit Tanpa Upload">
+<meta property="og:description" content="Decode dan validasi struktur 16 digit NIK KTP langsung di browser. Membaca provinsi, kabupaten, kecamatan (Kemendagri), tanggal lahir, dan jenis kelamin tanpa mengirim NIK ke server.">
+<meta property="og:image" content="https://ktp-kit.khusyasy.my.id/og-id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Parser NIK KTP offline di browser dari ktp-kit">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Parser NIK Offline ktp-kit","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"id","url":"https://ktp-kit.khusyasy.my.id/nik","description":"Decode dan validasi struktur 16 digit NIK KTP langsung di browser memakai kode wilayah Kemendagri tanpa mengirim data ke server.","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"author":{"@type":"Person","name":"Muhammad Luthfi Khusyasy"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M1.5%208.75V5.25h3.5M19%205.25h3.5v3.5M22.5%2015.25v3.5H19M5%2018.75H1.5v-3.5%22%20fill%3D%22none%22%20stroke%3D%22%23579be8%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22square%22%2F%3E%3Cg%20fill%3D%22%23579be8%22%3E%3Crect%20x%3D%224.5%22%20y%3D%228.25%22%20width%3D%224.5%22%20height%3D%227.5%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%228.25%22%20width%3D%224.5%22%20height%3D%227.5%22%2F%3E%3Crect%20x%3D%2216.5%22%20y%3D%2210.75%22%20width%3D%223%22%20height%3D%225%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/apps/demo/app.build.css">
+<script type="importmap">
+  {"imports": {"ktp-kit/engine": "/packages/ktp-kit/src/engine.js", "ktp-kit/nik": "/packages/ktp-kit/src/nik.js"}}
+</script>
+</head>
+<body class="min-h-dvh font-sans text-ink antialiased">
+
+<header class="sticky top-0 z-20 border-b border-line/70 bg-bg/75 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
+    <a href="/" class="flex items-center gap-2 font-mono text-[15px] font-medium"><svg class="size-7 text-accent" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 8.75V5.25h3.5M19 5.25h3.5v3.5M22.5 15.25v3.5H19M5 18.75H1.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><g fill="currentColor"><rect x="4.5" y="8.25" width="4.5" height="7.5"/><rect x="10.5" y="8.25" width="4.5" height="7.5"/><rect x="16.5" y="10.75" width="3" height="5"/></g></svg>ktp-kit</a>
+    <a href="/docs" class="text-sm text-muted transition-colors hover:text-ink">Docs</a>
+    <a href="/docs/ocr-ktp-javascript" class="text-sm text-muted transition-colors hover:text-ink">Perbandingan</a>
+    <a href="/#demo" class="ml-auto text-sm text-muted transition-colors hover:text-ink">Coba demo</a>
+    <a href="https://github.com/Khusyasy/ktp-kit" class="text-sm text-muted transition-colors hover:text-ink">GitHub</a>
+  </div>
+</header>
+
+<main class="mx-auto max-w-4xl pt-10 pb-24 pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
+  <section aria-labelledby="nik-title">
+    <h1 id="nik-title" class="text-4xl font-semibold tracking-tight">Parser dan Validator NIK Offline</h1>
+    <p class="mt-4 max-w-[70ch] leading-relaxed text-muted">Masukkan 16 digit NIK untuk membaca kode wilayah Kemendagri, tanggal lahir, dan jenis kelamin langsung di browser Anda. Tidak ada data yang dikirim ke server, dan alat ini tidak terhubung ke database Dukcapil sehingga hanya memeriksa struktur NIK, bukan kepemilikan nama.</p>
+
+    <div class="mt-8 rounded-2xl border border-line bg-surface p-6">
+      <label for="nik-input" class="block text-sm font-medium text-ink">Nomor Induk Kependudukan (16 digit)</label>
+      <div class="mt-2 flex flex-wrap gap-3">
+        <input id="nik-input" type="text" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Contoh fiktif: 3171014501909001"
+          class="min-w-0 flex-1 rounded-lg border border-line bg-sunk px-4 py-2.5 font-mono text-base tracking-wider text-ink placeholder:text-muted/50 focus:border-accent focus:outline-none">
+        <button type="button" id="nik-sample" class="rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent">Pakai contoh fiktif</button>
+        <button type="button" id="nik-clear" class="rounded-lg border border-line px-3.5 py-2.5 text-sm text-muted transition-colors hover:text-ink">Hapus</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span id="nik-status" class="font-medium text-muted">Masukkan 16 digit angka NIK</span>
+        <span id="wilayah-status" class="text-muted">Memuat tabel wilayah Kemendagri (0,7 MB)...</span>
+      </div>
+
+      <dl class="mt-6 grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-muted">Provinsi</dt>
+          <dd id="out-prov" class="mt-1 font-medium text-ink">-</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-muted">Kabupaten / Kota</dt>
+          <dd id="out-kab" class="mt-1 font-medium text-ink">-</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-muted">Kecamatan</dt>
+          <dd id="out-kec" class="mt-1 font-medium text-ink">-</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-muted">Kode Wilayah</dt>
+          <dd id="out-kode" class="mt-1 font-mono text-ink">-</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-muted">Tanggal Lahir</dt>
+          <dd id="out-tgl" class="mt-1 font-mono text-ink">-</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-muted">Jenis Kelamin</dt>
+          <dd id="out-jk" class="mt-1 font-medium text-ink">-</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-muted">Nomor Urut</dt>
+          <dd id="out-urut" class="mt-1 font-mono text-ink">-</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <article class="docs mt-14">
+    <h2>Struktur 16 digit NIK</h2>
+    <p>Setiap NIK di Indonesia disusun dari empat bagian tetap sehingga strukturnya bisa diverifikasi secara lokal tanpa memanggil API eksternal.</p>
+    <ol>
+      <li><strong>Digit 1-2</strong> menunjukkan kode provinsi, termasuk kode provinsi pemekaran di Papua (95 dan 96).</li>
+      <li><strong>Digit 3-4</strong> menunjukkan kode kabupaten atau kota saat NIK pertama kali diterbitkan.</li>
+      <li><strong>Digit 5-6</strong> menunjukkan kode kecamatan.</li>
+      <li><strong>Digit 7-12</strong> menyimpan tanggal lahir dengan format DDMMYY. Untuk perempuan, angka tanggal ditambah 40 sehingga rentangnya 41 sampai 71. Parser juga memeriksa tahun kabisat agar tanggal mustahil seperti 29 Februari di tahun non-kabisat ditolak.</li>
+      <li><strong>Digit 13-16</strong> berisi nomor urut pendaftaran di hari tersebut dan tidak pernah <code>0000</code>.</li>
+    </ol>
+
+    <h2>Cara pakai di kode JavaScript</h2>
+    <p>Fungsi parser NIK tersedia terpisah dari model kamera sehingga cocok dipakai di form pendaftaran browser maupun validasi backend Node.js.</p>
+    <pre><code>import { parseNik } from "ktp-kit/nik";
+import { createKtpReader } from "ktp-kit/engine";
+
+// Validasi struktur dan tanggal lahir tanpa tabel wilayah (0 KB model)
+const hasil = parseNik("3171014501909001");
+
+// Atau isi nama provinsi, kabupaten, dan kecamatan dari tabel Kemendagri
+const reader = createKtpReader({ base: "/ktp-kit/", ort });
+const lengkap = await reader.parseNik("3171014501909001");</code></pre>
+
+    <p class="mt-10 border-t border-line pt-6">Butuh membaca NIK langsung dari foto kartu? Coba <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/#demo">demo scan KTP offline</a>, baca <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/docs/ocr-ktp-javascript">perbandingan OCR KTP di JavaScript</a>, atau lihat <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/docs">dokumentasi lengkap ktp-kit</a>.</p>
+  </article>
+</main>
+
+<script type="module">
+  import { parseNik } from "ktp-kit/nik";
+  import { createKtpReader } from "ktp-kit/engine";
+
+  const $ = id => document.getElementById(id);
+  const input = $("nik-input");
+  const statusEl = $("nik-status");
+  const wilayahEl = $("wilayah-status");
+  const fields = ["out-prov", "out-kab", "out-kec", "out-kode", "out-tgl", "out-jk", "out-urut"];
+
+  const reader = createKtpReader({
+    base: "/ktp-kit/",
+    ort: { InferenceSession: {}, env: { wasm: {} } },
+  });
+
+  let wilayahReady = false;
+  reader.wilayah().then(() => {
+    wilayahReady = true;
+    wilayahEl.textContent = "Tabel wilayah Kemendagri siap (tersimpan offline)";
+    wilayahEl.className = "text-ok";
+    render();
+  }).catch(() => {
+    wilayahEl.textContent = "Tabel wilayah tidak tersedia, cek struktur tetap jalan";
+    wilayahEl.className = "text-warn";
+  });
+
+  function clearFields() {
+    for (const id of fields) $(id).textContent = "-";
+  }
+
+  async function render() {
+    const clean = input.value.replace(/\D/g, "").slice(0, 16);
+    if (input.value !== clean) input.value = clean;
+    if (clean.length < 16) {
+      statusEl.textContent = clean.length ? `${clean.length}/16 digit` : "Masukkan 16 digit angka NIK";
+      statusEl.className = "font-medium text-muted";
+      clearFields();
+      return;
+    }
+    const r = wilayahReady ? await reader.parseNik(clean) : parseNik(clean);
+    if (!r.valid) {
+      statusEl.textContent = "Format NIK tidak valid (cek kode provinsi, tanggal lahir, atau nomor urut)";
+      statusEl.className = "font-medium text-warn";
+      clearFields();
+      return;
+    }
+    statusEl.textContent = "Struktur NIK valid";
+    statusEl.className = "font-medium text-ok";
+    $("out-prov").textContent = r.provinsi || (wilayahReady ? "Kode wilayah tidak ditemukan" : "Memuat...");
+    $("out-kab").textContent = r.kabupaten_kota || (wilayahReady ? "-" : "Memuat...");
+    $("out-kec").textContent = r.kecamatan || (wilayahReady ? "-" : "Memuat...");
+    $("out-kode").textContent = r.kode_wilayah || "-";
+    $("out-tgl").textContent = r.tanggal_lahir || "-";
+    $("out-jk").textContent = r.jenis_kelamin || "-";
+    $("out-urut").textContent = r.urut || "-";
+  }
+
+  input.addEventListener("input", render);
+  $("nik-sample").addEventListener("click", () => { input.value = "3171014501909001"; render(); });
+  $("nik-clear").addEventListener("click", () => { input.value = ""; render(); input.focus(); });
+
+  const TOKENS = /(#[^\n]*|\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*')|(<\/?[A-Za-z][\w-]*|\/?>)|\b(import|from|export|function|return|const|let|new|async|await|if|for|of|npm|npx)\b|(@?[A-Za-z][\w-]*)(?==)|([A-Za-z_]\w*)(?=\()/g;
+  const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
+  const highlight = src => {
+    let out = "", last = 0;
+    for (const m of src.matchAll(TOKENS)) {
+      const cls = ["c", "s", "t", "k", "a", "f"][m.slice(1).findIndex(Boolean)];
+      out += esc(src.slice(last, m.index)) + `<span class="tok-${cls}">${esc(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last));
+  };
+  document.querySelectorAll(".docs pre code").forEach(c => { c.innerHTML = highlight(c.textContent); });
+</script>
+</body>
+</html>

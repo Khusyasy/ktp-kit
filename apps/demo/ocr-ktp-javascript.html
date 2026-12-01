@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perbandingan OCR KTP di JavaScript - ktp-kit, Tesseract.js, EasyOCR dan API</title>
+<meta name="description" content="Perbandingan opsi OCR KTP untuk aplikasi web Indonesia, mulai dari Tesseract.js, Python EasyOCR, API e-KYC komersial, sampai ktp-kit yang jalan offline di browser.">
+<link rel="canonical" href="https://ktp-kit.khusyasy.my.id/docs/ocr-ktp-javascript">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ktp-kit">
+<meta property="og:url" content="https://ktp-kit.khusyasy.my.id/docs/ocr-ktp-javascript">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Perbandingan OCR KTP di JavaScript - ktp-kit, Tesseract.js, EasyOCR dan API">
+<meta property="og:description" content="Perbandingan opsi OCR KTP untuk aplikasi web Indonesia, mulai dari Tesseract.js, Python EasyOCR, API e-KYC komersial, sampai ktp-kit yang jalan offline di browser.">
+<meta property="og:image" content="https://ktp-kit.khusyasy.my.id/og-id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ktp-kit membaca KTP offline di browser dan memberi hasil JSON">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Perbandingan OCR KTP di JavaScript - ktp-kit, Tesseract.js, EasyOCR dan API","description":"Perbandingan opsi OCR KTP untuk aplikasi web Indonesia, mulai dari Tesseract.js, Python EasyOCR, API e-KYC komersial, sampai ktp-kit yang jalan offline di browser.","inLanguage":"id","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Muhammad Luthfi Khusyasy"},"mainEntityOfPage":"https://ktp-kit.khusyasy.my.id/docs/ocr-ktp-javascript"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M1.5%208.75V5.25h3.5M19%205.25h3.5v3.5M22.5%2015.25v3.5H19M5%2018.75H1.5v-3.5%22%20fill%3D%22none%22%20stroke%3D%22%23579be8%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22square%22%2F%3E%3Cg%20fill%3D%22%23579be8%22%3E%3Crect%20x%3D%224.5%22%20y%3D%228.25%22%20width%3D%224.5%22%20height%3D%227.5%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%228.25%22%20width%3D%224.5%22%20height%3D%227.5%22%2F%3E%3Crect%20x%3D%2216.5%22%20y%3D%2210.75%22%20width%3D%223%22%20height%3D%225%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/apps/demo/app.build.css">
+</head>
+<body class="min-h-dvh font-sans text-ink antialiased">
+
+<header class="sticky top-0 z-20 border-b border-line/70 bg-bg/75 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
+    <a href="/" class="flex items-center gap-2 font-mono text-[15px] font-medium"><svg class="size-7 text-accent" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 8.75V5.25h3.5M19 5.25h3.5v3.5M22.5 15.25v3.5H19M5 18.75H1.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><g fill="currentColor"><rect x="4.5" y="8.25" width="4.5" height="7.5"/><rect x="10.5" y="8.25" width="4.5" height="7.5"/><rect x="16.5" y="10.75" width="3" height="5"/></g></svg>ktp-kit</a>
+    <a href="/docs" class="text-sm text-muted transition-colors hover:text-ink">Docs</a>
+    <a href="/nik" class="text-sm text-muted transition-colors hover:text-ink">Parser NIK</a>
+    <a href="/#demo" class="ml-auto text-sm text-muted transition-colors hover:text-ink">Coba demo</a>
+    <a href="https://github.com/Khusyasy/ktp-kit" class="text-sm text-muted transition-colors hover:text-ink">GitHub</a>
+  </div>
+</header>
+
+<main class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 pt-10 pb-24 pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] lg:grid-cols-[12rem_minmax(0,1fr)]">
+  <nav class="hidden text-sm lg:block" aria-label="Isi panduan">
+    <ol class="sticky top-24 grid gap-2 text-muted">
+      <li><a class="hover:text-ink" href="#ringkasan">Ringkasan</a></li>
+      <li><a class="hover:text-ink" href="#perbandingan">Perbandingan</a></li>
+      <li><a class="hover:text-ink" href="#tesseract">Kenapa Tesseract.js berat</a></li>
+      <li><a class="hover:text-ink" href="#tutorial-react">Tutorial React / Next.js</a></li>
+      <li><a class="hover:text-ink" href="#kapan-api">Kapan pakai API</a></li>
+    </ol>
+  </nav>
+
+  <article class="docs max-w-4xl min-w-0">
+    <h1 id="ringkasan" class="text-4xl font-semibold tracking-tight">Perbandingan OCR KTP di JavaScript</h1>
+    <p class="mt-4 text-lg text-muted">Membaca KTP di aplikasi web Indonesia berbeda dengan OCR dokumen biasa. Foto dari kamera HP sering miring, terpotong di tepi, atau memantulkan cahaya hologram, sementara aplikasi butuh 16 kolom terstruktur yang patuh pada aturan privasi UU PDP. Panduan ini membandingkan empat pendekatan yang umum dipakai developer web.</p>
+
+    <h2 id="perbandingan">Empat pilihan utama</h2>
+    <p>Masing-masing pendekatan punya kompromi di akurasi, arsitektur server, biaya per scan, dan privasi foto KTP.</p>
+    <div class="mt-4 overflow-x-auto">
+      <table>
+        <thead>
+          <tr><th>Aspek</th><th>ktp-kit</th><th>Tesseract.js</th><th>EasyOCR / PaddleOCR</th><th>API e-KYC komersial</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tempat proses</td><td>Browser (WebAssembly) atau Node.js</td><td>Browser atau Node.js</td><td>Backend server Python</td><td>Server vendor pihak ketiga</td></tr>
+          <tr><td>Butuh server sendiri</td><td>Tidak wajib</td><td>Tidak wajib</td><td>Ya, minimal CPU/GPU worker</td><td>Tidak, tapi kirim foto ke luar</td></tr>
+          <tr><td>Deteksi sudut &amp; pelurusan</td><td>Sudah termasuk (DocAligner)</td><td>Tidak ada, harus buat sendiri</td><td>Harus tulis pipeline OpenCV</td><td>Sudah termasuk</td></tr>
+          <tr><td>Parser 16 kolom &amp; wilayah</td><td>Ya, plus tabel Kemendagri dan cek NIK</td><td>Tidak ada, hasil teks mentah</td><td>Tidak ada, harus tulis regex</td><td>Ya, format JSON per vendor</td></tr>
+          <tr><td>Biaya per scan</td><td>Rp0 (Apache-2.0)</td><td>Rp0 (Apache-2.0)</td><td>Biaya VPS / server</td><td>Berbayar per scan atau kuota</td></tr>
+          <tr><td>Cocok untuk</td><td>Auto-fill form KTP privat dan offline</td><td>Teks dokumen bersih tanpa layout rumit</td><td>Batch processing di server internal</td><td>Onboarding fintech / verifikasi Dukcapil</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Vendor API e-KYC komersial di Indonesia antara lain Verihubs, VIDA, GLAIR, dan api.co.id. Opsi ini kuat kalau Anda juga butuh pengecekan langsung ke database kependudukan.</p>
+
+    <h2 id="tesseract">Kenapa Tesseract.js sering meleset di foto KTP</h2>
+    <p>Tesseract.js adalah port WebAssembly dari mesin OCR teks umum. Untuk dokumen hasil scan PDF yang rata dan bersih, hasilnya cukup baik. Saat dipakai memindai foto KTP langsung dari kamera HP, ada tiga masalah yang hampir selalu muncul.</p>
+    <ol>
+      <li><strong>Kartu miring dan latar belakang ramai.</strong> Tanpa deteksi 4 sudut dan pelurusan perspektif, baris teks ikut miring dan teks di meja atau jari ikut terbaca sebagai derau.</li>
+      <li><strong>Digit NIK memakai font OCR-B yang mirip huruf.</strong> Angka 0, 1, 5, dan 8 sering tertukar dengan O, I, S, atau B. Anda harus menulis koreksi manual dan validasi checksum kalender sendiri.</li>
+      <li><strong>Tidak ada validasi silang.</strong> Tesseract.js tidak tahu bahwa 6 digit pertama NIK harus sesuai dengan provinsi, kabupaten, dan kecamatan di baris alamat, atau bahwa tanggal lahir perempuan di NIK ditambah 40.</li>
+    </ol>
+    <p>Di ktp-kit, kamera hanya mengambil frame saat kartu sejajar, tidak blur, dan tidak ada pantulan cahaya berlebih. Setelah itu model membaca setiap baris, mencocokkan kode wilayah Kemendagri, dan menandai kolom yang meragukan lewat objek <code>perlu_dicek</code>.</p>
+
+    <h2 id="tutorial-react">Cara pasang di React atau Next.js</h2>
+    <p>Integrasi di React atau Next.js tidak membutuhkan backend OCR khusus. Foto KTP diproses di browser user dan aplikasi Anda cukup menerima objek JSON.</p>
+    <ol>
+      <li>Install paket React wrapper dan salin aset model ke folder <code>public</code>.
+        <pre><code>npm install @ktp-kit/react
+npx ktp-kit assets public/ktp-kit</code></pre>
+      </li>
+      <li>Aktifkan header COOP dan COEP agar WebAssembly bisa memakai beberapa thread di browser. Di Next.js, tambahkan ke <code>next.config.mjs</code>.
+        <pre><code>export default {
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+      ],
+    }];
+  },
+};</code></pre>
+      </li>
+      <li>Pasang komponen <code>&lt;KtpCapture&gt;</code> untuk mengisi form pendaftaran otomatis.
+        <pre><code>import { KtpCapture } from "@ktp-kit/react";
+
+export function FormKtp({ onFill }) {
+  return (
+    &lt;KtpCapture
+      base="/ktp-kit/"
+      lang="id"
+      onResult={(r) =&gt; onFill(r)}
+    /&gt;
+  );
+}</code></pre>
+      </li>
+      <li>Di server, tetap validasi ulang input form yang dikirim user memakai helper ringan tanpa model.
+        <pre><code>import { nikValid, nikConflicts } from "ktp-kit";
+
+if (!nikValid(req.body.nik)) return res.status(400).end();
+const beda = nikConflicts(req.body);</code></pre>
+      </li>
+    </ol>
+
+    <h2 id="kapan-api">Kapan Anda tetap butuh API berbayar</h2>
+    <p>OCR di browser seperti ktp-kit hanya membaca apa yang tercetak di kartu fisik. Pendekatan ini tidak bisa mengecek apakah NIK tersebut terdaftar di Dukcapil, apakah KTP masih aktif, atau apakah wajah pemegang kartu cocok dengan foto selfie.</p>
+    <p>Gunakan API berbayar jika aplikasi Anda tunduk pada regulasi OJK atau Bank Indonesia yang mewajibkan verifikasi biometrik, liveness detection, dan pencocokan data kependudukan resmi. Untuk form pendaftaran biasa, verifikasi internal, atau aplikasi yang berjalan offline di lapangan, memproses KTP langsung di perangkat user lebih hemat biaya dan mengurangi risiko kebocoran foto.</p>
+
+    <p class="mt-10 border-t border-line pt-6">Langkah berikutnya, coba langsung <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/#demo">demo pembaca KTP offline</a>, baca <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/docs">dokumentasi lengkap ktp-kit</a>, atau cek struktur 16 digit di <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/nik">parser NIK offline</a>.</p>
+  </article>
+</main>
+<script type="module">
+  const TOKENS = /(#[^\n]*|\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*')|(<\/?[A-Za-z][\w-]*|\/?>)|\b(import|from|export|default|function|return|const|let|new|async|await|if|for|of|npm|npx)\b|(@?[A-Za-z][\w-]*)(?==)|([A-Za-z_]\w*)(?=\()/g;
+  const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
+  const highlight = src => {
+    let out = "", last = 0;
+    for (const m of src.matchAll(TOKENS)) {
+      const cls = ["c", "s", "t", "k", "a", "f"][m.slice(1).findIndex(Boolean)];
+      out += esc(src.slice(last, m.index)) + `<span class="tok-${cls}">${esc(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last));
+  };
+  document.querySelectorAll(".docs pre code").forEach(c => { c.innerHTML = highlight(c.textContent); });
+</script>
+</body>
+</html>

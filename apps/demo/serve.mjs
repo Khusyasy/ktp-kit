@@ -41,6 +41,7 @@ http.createServer((req, res) => {
     return;
   }
   const file = url === "/" || url === "/en" ? path.join(root, "apps/demo/index.html") : url === "/docs" ? path.join(root, "apps/demo/docs.html") : url === "/en/docs" ? path.join(root, "apps/demo/docs-en.html")
+    : url === "/docs/ocr-ktp-javascript" ? path.join(root, "apps/demo/ocr-ktp-javascript.html") : url === "/nik" ? path.join(root, "apps/demo/nik.html")
     : ["/sw.js", "/favicon.ico", "/og-id.png", "/og-en.png", "/sitemap.xml", "/robots.txt"].includes(url) ? path.join(root, "apps/demo", url)
     : url.startsWith("/fonts/") ? font(path.basename(url)) ?? ""
     : url.startsWith("/ktp-kit/") ? path.join(assets, url.slice(9)) : path.join(root, url);

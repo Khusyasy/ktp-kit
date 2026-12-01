@@ -4,6 +4,8 @@
 @import "tailwindcss" source(none);
 @source "./index.html";
 @source "./docs.html";
+@source "./ocr-ktp-javascript.html";
+@source "./nik.html";
 
 @font-face {
   font-family: "IBM Plex Sans";

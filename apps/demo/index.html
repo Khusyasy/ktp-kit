@@ -60,7 +60,7 @@
       <a href="/docs" class="transition-colors hover:text-ink" data-t="nDocs">Docs</a>
     </nav>
     <div class="ml-auto flex items-center">
-      <button type="button" id="lang" class="h-10 rounded-md px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink" aria-label="Read in English">EN</button>
+      <a id="lang" href="%OTHER_URL%" hreflang="%OTHER_LANG%" class="grid h-10 place-items-center rounded-md px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink" aria-label="Read in English">EN</a>
       <a class="grid size-10 place-items-center rounded-md text-muted transition-colors hover:text-ink" href="https://www.npmjs.com/package/ktp-kit" aria-label="npm"><svg class="size-5"><use href="#i-npm"/></svg></a>
       <a class="grid size-10 place-items-center rounded-md text-muted transition-colors hover:text-ink" href="https://github.com/Khusyasy/ktp-kit" aria-label="GitHub"><svg class="size-5"><use href="#i-github"/></svg></a>
     </div>
@@ -236,6 +236,8 @@
       <span data-t="analitik">Halaman ini tidak memakai analitik.</span>
       <a class="underline underline-offset-4 transition-colors hover:text-ink" href="https://github.com/Khusyasy/ktp-kit/blob/main/PRIVACY.md" data-t="privasi">Privasi</a>
       <a class="underline underline-offset-4 transition-colors hover:text-ink" href="https://dev.to/khusyasy/how-i-built-a-fully-offline-id-card-ocr-trained-on-synthetic-data-1bb3" data-t="writeup">Write-up</a>
+      <a class="underline underline-offset-4 transition-colors hover:text-ink" href="/docs/ocr-ktp-javascript">Perbandingan OCR</a>
+      <a class="underline underline-offset-4 transition-colors hover:text-ink" href="/nik">Parser NIK</a>
     </footer>
   </div>
 </main>
@@ -418,6 +420,8 @@ npx ktp-kit read foto/*.jpg --csv     # baca satu folder foto, hasil CSV`,
     document.querySelectorAll("[data-t-content]").forEach(el => el.setAttribute("content", t()[el.dataset.tContent]));
     document.querySelectorAll("[data-t-aria]").forEach(el => el.setAttribute("aria-label", t()[el.dataset.tAria]));
     $("lang").textContent = t().other; $("lang").setAttribute("aria-label", t().otherLabel);
+    $("lang").setAttribute("href", lang === "en" ? "/" : "/en");
+    $("lang").setAttribute("hreflang", lang === "en" ? "id" : "en");
     reader.setAttribute("lang", lang);
     $("t1").textContent = t().t1(downloadMb?.toFixed(1).replace(".", t().decimal));
     paintTest();
@@ -430,7 +434,8 @@ npx ktp-kit read foto/*.jpg --csv     # baca satu folder foto, hasil CSV`,
     downloadMb = Object.values(sizes).reduce((a, b) => a + b, 0) / 1e6;
     applyLang();
   }).catch(() => {});
-  $("lang").addEventListener("click", () => {
+  $("lang").addEventListener("click", e => {
+    e.preventDefault();
     lang = lang === "id" ? "en" : "id";
     history.replaceState(null, "", (lang === "en" ? "/en" : "/") + location.search + location.hash);
     applyLang();

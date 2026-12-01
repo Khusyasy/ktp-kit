@@ -34,6 +34,8 @@ export function prefill(html, lang = "id") {
     // per-language values in the head: <html lang>, canonical and og:url, og:locale, og:image, structured data
     .replaceAll("%LANG%", lang).replaceAll("%URL%", url)
     .replaceAll("%LOCALE%", lang === "en" ? "en_US" : "id_ID")
+    .replaceAll("%OTHER_URL%", lang === "en" ? "/" : "/en")
+    .replaceAll("%OTHER_LANG%", lang === "en" ? "id" : "en")
     .replace("%JSONLD%", jsonld)
     // meta tags with data-t-content="key": the string goes in their content attribute
     .replace(/(<meta\b[^>]*\bdata-t-content="(\w+)"[^>]*\bcontent=")[^"]*(")/g, (m, open, key, close) =>
@@ -48,7 +50,7 @@ export function prefill(html, lang = "id") {
     .replace(/(<span\b[^>]*\bdata-why="alamat"[^>]*>)(<\/span>)/, (m, open, close) => open + esc(L.why.low_confidence) + close)
     // links to the docs go to the docs in the same language
     .replaceAll('href="/docs"', lang === "en" ? 'href="/en/docs"' : 'href="/docs"')
-    // the language button shows the other language
-    .replace(/(<button\b[^>]*\bid="lang"[^>]*\baria-label=")[^"]*(">)[^<]*(<\/button>)/, (m, open, mid, close) =>
+    // the language link shows the other language
+    .replace(/(<a\b[^>]*\bid="lang"[^>]*\baria-label=")[^"]*(">)[^<]*(<\/a>)/, (m, open, mid, close) =>
       open + esc(L.otherLabel) + mid + esc(L.other) + close);
 }

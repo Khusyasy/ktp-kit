@@ -31,7 +31,7 @@ for (const [dir, name] of [["@fontsource-variable/ibm-plex-sans", "ibm-plex-sans
 
 // 4. The pages, with their import map pointed at the copied files (Workers serves docs.html at /docs, en.html at /en).
 // index.html is built twice: Indonesian at / and English at /en (en.html).
-for (const [page, out, lang] of [["index.html", "index.html", "id"], ["index.html", "en.html", "en"], ["docs.html", "docs.html"], ["docs-en.html", "en/docs.html"]]) {
+for (const [page, out, lang] of [["index.html", "index.html", "id"], ["index.html", "en.html", "en"], ["docs.html", "docs.html"], ["docs-en.html", "en/docs.html"], ["ocr-ktp-javascript.html", "docs/ocr-ktp-javascript.html"], ["nik.html", "nik.html"]]) {
   const raw = fs.readFileSync(path.join(root, "apps/demo", page), "utf8");
   const html = (lang ? prefill(raw, lang) : raw)
     .replaceAll("/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs", "/lib/ort.wasm.min.mjs")
