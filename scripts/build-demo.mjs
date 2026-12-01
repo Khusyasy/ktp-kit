@@ -44,13 +44,14 @@ fs.copyFileSync(path.join(root, "apps/demo/favicon.ico"), path.join(dist, "favic
 for (const f of ["og-id.png", "og-en.png", "sitemap.xml", "robots.txt"]) fs.copyFileSync(path.join(root, "apps/demo", f), path.join(dist, f));  // link previews, and the page list for search engines
 fs.copyFileSync(path.join(root, "apps/demo/sw.js"), path.join(dist, "sw.js"));  // keeps the page itself for offline reloads
 
-// 5. Headers: cross-origin isolation everywhere, long caching for the big files (their names change with versions).
+// 5. Headers: cross-origin isolation everywhere; /ktp-kit/* filenames stay fixed across versions so browsers
+// revalidate via ETag while the Cache API keeps models offline.
 fs.writeFileSync(path.join(dist, "_headers"), `/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   X-Content-Type-Options: nosniff
 /ktp-kit/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 `);
 
 const files = fs.readdirSync(dist, {recursive: true}).filter(f => fs.statSync(path.join(dist, f)).isFile());

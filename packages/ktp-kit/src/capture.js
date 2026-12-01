@@ -63,7 +63,7 @@ const nextFrame = v => new Promise(r => v.requestVideoFrameCallback ? v.requestV
 
 export function createCapture({video, engine, config = {}}) {
   const cfg = {...DEFAULTS, ...config}, listeners = new Set();
-  let state = {status: "idle"}, session, prev = null, prevT = 0, stableT = 0, stable = 0, running = false, stream, gen = 0, paused = false;
+  let state = {status: "idle"}, session, prev = null, prevT = 0, stableT = 0, stable = 0, running = false, stream, gen = 0, paused = false, active = false, runId = 0;
   const set = patch => { state = {...state, ...patch}; listeners.forEach(f => f(state)); };
 
   const S = 256, inX = canvas(S, S).getContext("2d", {willReadFrequently: true}), input = new Float32Array(3 * S * S);
@@ -98,9 +98,10 @@ export function createCapture({video, engine, config = {}}) {
     let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const dx = (x1 - x0) * 0.15, dy = (y1 - y0) * 0.15;
     x0 += dx; x1 -= dx; y0 += dy; y1 -= dy;
-    const w = 320, h = Math.max(3, Math.round(w * (y1 - y0) / (x1 - x0)));
+    const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+    const w = 320, h = Math.max(3, Math.round(w * bh / bw));
     px.canvas.width = w; px.canvas.height = h;
-    px.drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, w, h);
+    px.drawImage(src, x0, y0, bw, bh, 0, 0, w, h);
     const d = px.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
     let bright = 0, m = 0, m2 = 0, ex = 0, ey = 0, e1 = 0, e2 = 0, n = 0;
     for (let i = 0, p = 0; i < w * h; i++, p += 4) {
@@ -208,11 +209,15 @@ export function createCapture({video, engine, config = {}}) {
     let bmp;
     try { bmp = await createImageBitmap(fileOrBlob, {imageOrientation: "from-image"}); }
     catch (e) { set({status: "error", error: "notImage", detail: e}); return null; }
-    const f = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * f), h = Math.round(bmp.height * f);
-    const cx = canvas(w, h).getContext("2d");
-    cx.drawImage(bmp, 0, 0, w, h);
-    const img = {w, h, data: cx.getImageData(0, 0, w, h).data};
-    return finish(step => engine.readImage(img, step), img, "noCardPhoto");
+    try {
+      const f = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * f), h = Math.round(bmp.height * f);
+      const cx = canvas(w, h).getContext("2d");
+      cx.drawImage(bmp, 0, 0, w, h);
+      const img = {w, h, data: cx.getImageData(0, 0, w, h).data};
+      return finish(step => engine.readImage(img, step), img, "noCardPhoto");
+    } finally {
+      bmp.close?.();
+    }
   });
 
   async function openCamera() {
@@ -245,8 +250,13 @@ export function createCapture({video, engine, config = {}}) {
     if (document.hidden && stream) { closeCamera(); paused = true; }
     else if (!document.hidden && paused) {
       paused = false;
-      try { await openCamera(); if (state.status !== "reading" && state.status !== "done") kick(); }
-      catch (e) { set({status: "error", error: "noCamera", detail: e}); }
+      if (!active) return;
+      try {
+        await openCamera();
+        if (!active) { closeCamera(); return; }
+        if (state.status !== "reading" && state.status !== "done") kick();
+      }
+      catch (e) { if (active) set({status: "error", error: "noCamera", detail: e}); }
     }
   }
 
@@ -255,25 +265,37 @@ export function createCapture({video, engine, config = {}}) {
     subscribe(fn) { listeners.add(fn); fn(state); return () => listeners.delete(fn); },
     /** Open the camera and start guiding. Downloads the reader in the background meanwhile. */
     async start() {
+      active = true;
+      const id = ++runId;
       set({status: "starting", hint: "loading"});
       // Download the reader right away, camera or not: uploads and the offline badge must work without a camera.
       engine.preload(p => set({download: p})).then(() => engine.status()).then(o => set({offline: o}), () => {});
       document.addEventListener("visibilitychange", onVisibility);
       try {
         session = await engine.detector();
+        if (!active || id !== runId) return;
         await openCamera();
+        if (!active || id !== runId) { closeCamera(); return; }
         set({status: "searching", hint: "find"});
         kick();
       } catch (e) {
+        if (!active || id !== runId) return;
         set({status: "error", error: e.name === "NotAllowedError" || e.name === "NotFoundError" ? "noCamera" : "failed", detail: e});
       }
     },
     stop() {
+      active = false;
+      runId++;
       document.removeEventListener("visibilitychange", onVisibility);
       closeCamera(); paused = false; set({status: "idle"});
     },
     shoot, readFile,
     /** Back to the camera after a result or an error. */
-    retake() { prev = null; stable = 0; set({status: "searching", hint: "find", result: undefined, error: undefined}); kick(); },
+    retake() {
+      prev = null; stable = 0;
+      if (!running) { set({status: "idle", hint: undefined, result: undefined, error: undefined}); return; }
+      set({status: "searching", hint: "find", result: undefined, error: undefined});
+      kick();
+    },
   };
 }

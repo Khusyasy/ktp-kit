@@ -54,7 +54,10 @@ if (cmd === "assets") {
   const cols = ["file", "nik", "nik_valid", "nama", "tempat_lahir", "tanggal_lahir", "jenis_kelamin", "golongan_darah", "alamat",
     "rt_rw", "kelurahan_desa", "kecamatan", "kabupaten_kota", "provinsi", "agama", "status_perkawinan", "pekerjaan",
     "kewarganegaraan", "berlaku_hingga", "kota_terbit", "tanggal_terbit", "kode_wilayah", "perlu_dicek", "ktp_score", "error"];
-  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const cell = v => {
+    const s = String(v ?? "");
+    return `"${(/^[=+\t\r@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+  };
   if (csv) console.log(cols.join(","));
   for (const file of files) {
     let out;

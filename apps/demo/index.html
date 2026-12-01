@@ -292,7 +292,7 @@
     row("t-read", !!lastRead, lastRead ? t().read(lastRead.s.replace(".", t().decimal), lastRead.n) : t().waiting);
   }
   async function probe() {
-    if (since !== null) return;  // never while a card is being read: that count must stay honest
+    if (document.hidden || since !== null) return;  // never while hidden or while a card is being read
     try {
       await fetch("/ktp-kit/sizes.json?online=" + Date.now(), {method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(2500)});
       offline = !navigator.onLine;
@@ -300,13 +300,15 @@
     paintTest();
   }
   addEventListener("online", probe); addEventListener("offline", probe);
-  setInterval(probe, 3000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) probe(); });
+  setInterval(probe, 10000);
 
   // Count network requests made while a card is read: the proof that nothing is uploaded.
   let since = null, requests = 0;
   new PerformanceObserver(list => {
     for (const e of list.getEntries()) if (since !== null && e.startTime >= since && !/^(blob|data):/.test(e.name)) requests++;
   }).observe({type: "resource", buffered: true});
+  reader.addEventListener("ktp-error", () => { since = null; });
   reader.addEventListener("ktp-state", e => {
     const s = e.detail;
     if (s.status === "reading" && since === null) { since = performance.now(); requests = 0; }
@@ -322,7 +324,7 @@
     kecamatan: "GAMBIR", kabupaten_kota: "KOTA ADMINISTRASI JAKARTA PUSAT", provinsi: "DAERAH KHUSUS IBUKOTA JAKARTA",
     agama: "ISLAM", status_perkawinan: "KAWIN", pekerjaan: "KARYAWAN SWASTA", kewarganegaraan: "WNI", berlaku_hingga: "SEUMUR HIDUP",
     kota_terbit: "KOTA ADMINISTRASI JAKARTA PUSAT", tanggal_terbit: "12-08-2020", kode_wilayah: "3171011001",
-    perlu_dicek: {alamat: ["low_confidence"]}, info: {ktp_score: 1, ms: 2300, versi: "0.4.0"}, card: null};
+    perlu_dicek: {alamat: ["low_confidence"]}, info: {ktp_score: 1, ms: 2300, versi: "0.4.1"}, card: null};
   let result = SAMPLE;
   const fill = r => { for (const [k, v] of Object.entries(r)) if (form.elements[k]) form.elements[k].value = v ?? ""; };
   function paintResult() {

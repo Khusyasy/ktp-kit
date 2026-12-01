@@ -2,8 +2,11 @@
 // runs (which would shift the layout), and so search engines and link previews see it. The copy stays defined once,
 // in the page's T object; the script still sets it again on load and on a language switch.
 // lang "id" is served at /, "en" at /en. Used by serve.mjs and scripts/build-demo.mjs.
+import fs from "node:fs";
+
 const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 const SITE = "https://ktp-kit.khusyasy.my.id";
+const VERSION = JSON.parse(fs.readFileSync(new URL("../../packages/ktp-kit/package.json", import.meta.url), "utf8")).version;
 
 export function prefill(html, lang = "id") {
   const a = html.indexOf("const T = {"), b = html.indexOf("\n  };", a);
@@ -19,7 +22,7 @@ export function prefill(html, lang = "id") {
     inLanguage: lang,
     url,
     description: L.seoDesc,
-    softwareVersion: "0.4.0",
+    softwareVersion: VERSION,
     license: "https://www.apache.org/licenses/LICENSE-2.0",
     codeRepository: "https://github.com/Khusyasy/ktp-kit",
     downloadUrl: "https://www.npmjs.com/package/ktp-kit",

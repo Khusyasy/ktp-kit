@@ -25,7 +25,9 @@ const logDir = path.join(os.tmpdir(), "ktp-kit-debug");
 fs.mkdirSync(logDir, {recursive: true});
 
 http.createServer((req, res) => {
-  const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  let url;
+  try { url = decodeURIComponent(new URL(req.url, "http://x").pathname); }
+  catch { res.writeHead(400); return res.end(); }
   if (req.method === "POST" && (url === "/log" || url === "/log/card")) {
     const parts = [];
     let size = 0;
@@ -42,9 +44,10 @@ http.createServer((req, res) => {
     : ["/sw.js", "/favicon.ico", "/og-id.png", "/og-en.png", "/sitemap.xml", "/robots.txt"].includes(url) ? path.join(root, "apps/demo", url)
     : url.startsWith("/fonts/") ? font(path.basename(url)) ?? ""
     : url.startsWith("/ktp-kit/") ? path.join(assets, url.slice(9)) : path.join(root, url);
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, {"Content-Type": types[path.extname(file)] || "application/octet-stream",
+  const resolved = path.resolve(file);
+  if (!resolved.startsWith(root + path.sep) || resolved.startsWith(path.join(root, ".git") + path.sep) || !fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, {"Content-Type": types[path.extname(resolved)] || "application/octet-stream",
     "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cache-Control": "no-cache"});
-  if (file.endsWith(path.join("apps", "demo", "index.html"))) return res.end(prefill(fs.readFileSync(file, "utf8"), url === "/en" ? "en" : "id"));  // copy in the HTML
-  fs.createReadStream(file).pipe(res);
+  if (resolved.endsWith(path.join("apps", "demo", "index.html"))) return res.end(prefill(fs.readFileSync(resolved, "utf8"), url === "/en" ? "en" : "id"));  // copy in the HTML
+  fs.createReadStream(resolved).pipe(res);
 }).listen(5173, "127.0.0.1", () => console.log(`ktp-kit demo on http://localhost:5173 (?debug logs to ${logDir})`));

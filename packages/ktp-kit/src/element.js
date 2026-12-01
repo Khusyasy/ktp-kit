@@ -94,8 +94,8 @@ export class KtpCapture extends (globalThis.HTMLElement ?? class {}) {
       upload: $("[data-k=upload]"), shutter: $("[data-k=shutter]"), retake: $("[data-k=retake]"), card: $(".card"),
       notice: $(".notice")};
     this.engine = createKtpReader({base: this.getAttribute("base") || "/ktp-kit/", ort});
-    const min = this.getAttribute("min-ktp-score");
-    this.capture = createCapture({video: this.ui.video, engine: this.engine, config: min === null ? {} : {minKtpScore: +min}});
+    const minAttr = this.getAttribute("min-ktp-score"), min = minAttr === null ? NaN : Number(minAttr);
+    this.capture = createCapture({video: this.ui.video, engine: this.engine, config: Number.isFinite(min) ? {minKtpScore: min} : {}});
     // the frame takes the camera's own shape, so there are no black bars
     this.ui.video.addEventListener("loadedmetadata", () => {
       const {videoWidth: w, videoHeight: h} = this.ui.video;
@@ -162,6 +162,7 @@ export class KtpCapture extends (globalThis.HTMLElement ?? class {}) {
     const t = this.messages, ui = this.ui;
     paint(ui.card, r.card);
     const blob = await new Promise(res => toCanvas(r.card).toBlob(res, "image/jpeg", 0.9));
+    if (this.capture.state.status !== "done" || this.capture.state.result !== r) return;
     ui.retake.hidden = false;
     ui.notice.textContent = this.notice(r);
     const detail = {...r, card: blob};

@@ -88,19 +88,23 @@ export function createKtpReader({base = "/ktp-kit/", ort, load, threads} = {}) {
   ort.env.wasm.numThreads = threads ?? (isolated ? Math.min(4, globalThis.navigator?.hardwareConcurrency || 1) : 1);
   const url = name => new URL(base + name, globalThis.location?.href).href;
   let corners, all, regions;
+  const nativeBrotli = (() => { try { new DecompressionStream("brotli"); return true; } catch { return false; } })();
+
   // Real file sizes from `npx ktp-kit assets` (sizes.json). Content-Length can't be used for progress: hosts
   // compress on the fly, so it reports compressed bytes while the stream yields uncompressed ones.
-  const sizes = load ? Promise.resolve({}) : fetch(url("sizes.json")).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const sizes = load ? Promise.resolve({}) : fetch(url("sizes.json"), {cache: "no-cache"}).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 
   // Brotli is ~1.3 MB smaller than gzip here. Firefox and Safari unpack it natively; Chromium (no
   // DecompressionStream("brotli") yet) gets a 100 KB WebAssembly decoder (brotli-dec-wasm, MIT), itself gzipped.
   let decoder;
   async function unbrotli(b) {
     const u = new Uint8Array(b);
-    try {
-      return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("brotli"))).arrayBuffer();
-    } catch (e) {
-      if (!(e instanceof TypeError)) return b;  // not brotli: a host already unpacked it (Content-Encoding)
+    if (nativeBrotli) {
+      try {
+        return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("brotli"))).arrayBuffer();
+      } catch {
+        return b;  // not brotli: a host already unpacked it (Content-Encoding)
+      }
     }
     decoder ??= Promise.all([import("./brotli-dec.js"), file(FILES.brotli)]).then(([m, wasm]) => {
       m.initSync({module: new Uint8Array(wasm)});
@@ -120,8 +124,10 @@ export function createKtpReader({base = "/ktp-kit/", ort, load, threads} = {}) {
       onBytes(b.byteLength, b.byteLength);
       return unpack(name, b);
     }
-    const res = await fetch(url(name));
+    const res = await fetch(url(name), {cache: "no-cache"});
     if (!res.ok) throw new Error(`ktp-kit: ${url(name)} returned ${res.status}`);
+    const ct = res.headers.get("content-type") || "";
+    if (/\btext\/html\b/i.test(ct)) throw new Error(`ktp-kit: ${url(name)} returned HTML instead of asset (check "base" path)`);
     const known = (await sizes)[name], parts = [], rd = res.body.getReader();
     for (let got = 0; ;) {
       const {done, value} = await rd.read();
