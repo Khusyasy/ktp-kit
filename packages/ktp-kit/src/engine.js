@@ -241,6 +241,14 @@ export function createKtpReader({base = "/ktp-kit/", ort, load, threads} = {}) {
     async readFrame(frame, cornerPoints, onStep, opts = {}) {
       return result(await readCard(warpCard(frame, orderCorners(cornerPoints)), await preload(), onStep, opts), opts);
     },
+    /** Release loaded ONNX WebAssembly sessions when finished. */
+    async dispose() {
+      const m = await all?.catch(() => null);
+      const c = await corners?.catch(() => null);
+      await Promise.all([m?.det?.release?.(), m?.rec?.release?.(), (m?.detector || c)?.release?.()]);
+      all = undefined;
+      corners = undefined;
+    },
   };
 }
 

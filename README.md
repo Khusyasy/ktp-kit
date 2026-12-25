@@ -15,7 +15,7 @@ Read Indonesian ID cards (KTP) **offline in the browser or Node** with JavaScrip
 > - **Offline:** setelah model diunduh sekali (7,1 MB), tetap jalan tanpa internet.
 > - **Gratis:** tanpa biaya per scan, Apache-2.0, boleh untuk komersial.
 >
-> Coba [demo](https://ktp-kit.khusyasy.my.id) atau baca [docs](https://ktp-kit.khusyasy.my.id/docs) dalam bahasa Indonesia. Cerita pembuatannya ada di [write-up dev.to](https://dev.to/khusyasy/how-i-built-a-fully-offline-id-card-ocr-trained-on-synthetic-data-1bb3).
+> Coba [demo](https://ktp-kit.khusyasy.my.id), baca [docs](https://ktp-kit.khusyasy.my.id/docs), atau lihat [perbandingan OCR KTP di JavaScript](https://ktp-kit.khusyasy.my.id/docs/ocr-ktp-javascript) dalam bahasa Indonesia. Cerita pembuatannya ada di [write-up dev.to](https://dev.to/khusyasy/how-i-built-a-fully-offline-id-card-ocr-trained-on-synthetic-data-1bb3). Untuk pembaca struk belanja offline di browser, lihat [nota-kit](https://nota-kit.khusyasy.my.id).
 
 - **Private by design:** no API, no third party, nothing to send. Your users' KTP never leaves their device, which
   keeps you out of cross-border transfers and processor contracts under UU PDP.
@@ -228,6 +228,10 @@ labels and scripts are in [benchmark/](benchmark/), so you can rerun this or tes
 lines hard on purpose (blur, fading, worn print), and real photos vary in other ways, so try it on your own cards before
 you rely on it. Names are the weakest field: check `perlu_dicek` and
 let users correct them.
+
+## Related project
+
+Need offline shop receipt and nota OCR in the browser or Node? Check out [nota-kit](https://github.com/Khusyasy/nota-kit) ([live demo](https://nota-kit.khusyasy.my.id)).
 
 ## License
 

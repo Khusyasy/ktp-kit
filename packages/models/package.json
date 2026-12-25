@@ -19,7 +19,7 @@
     "README.md"
   ],
   "scripts": {
-    "prepack": "node check.mjs && cp ../../LICENSE ../../NOTICE ../../THIRD_PARTY_NOTICES.md . && rm -rf LICENSES && cp -r ../../LICENSES ."
+    "prepack": "node check.mjs && node -e \"const fs=require('fs');for(const f of['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'])fs.copyFileSync('../../'+f,f);fs.cpSync('../../LICENSES','LICENSES',{recursive:true,force:true})\""
   },
   "keywords": ["ktp", "e-ktp", "ocr", "indonesia", "nik", "on-device", "offline", "onnx"]
 }

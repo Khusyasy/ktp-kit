@@ -81,11 +81,23 @@ Cross-Origin-Embedder-Policy: require-corp</code></pre>
   });
 &lt;/script&gt;</code></pre>
     <p>Attribute: <code>base</code> (path dari langkah 2), <code>lang</code> (<code>id</code> atau <code>en</code>), <code>upload="false"</code> untuk menyembunyikan tombol upload, <code>min-ktp-score</code> (0-1, default 0,5) untuk batas <code>ktp_score</code> sebelum diminta foto ulang (di React dan Vue <code>minKtpScore</code>). Event: <code>ktp-result</code>, <code>ktp-state</code>, <code>ktp-error</code>. Styling lewat CSS variable dan <code>::part()</code>, detailnya di README.</p>
-    <h3>React</h3>
+    <h3>React dan Next.js App Router</h3>
     <pre><code>npm install @ktp-kit/react
 
 import { KtpCapture } from "@ktp-kit/react";
 &lt;KtpCapture base="/ktp-kit/" onResult={r =&gt; setKtp(r)} /&gt;</code></pre>
+    <p>Di Next.js, tambahkan header COOP dan COEP ke <code>next.config.mjs</code> supaya pembacaan di HP memakai beberapa thread.</p>
+    <pre><code>export default {
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+      ],
+    }];
+  },
+};</code></pre>
     <h3>Vue</h3>
     <pre><code>npm install @ktp-kit/vue
 
@@ -234,6 +246,8 @@ app.post("/daftar", upload.single("ktp"), (req, res) =&gt; {
     <p>Bisa. Tersedia wrapper <code>@ktp-kit/react</code> dan <code>@ktp-kit/vue</code>, atau web component <code>&lt;ktp-capture&gt;</code> untuk HTML biasa, Laravel Blade, Svelte, dan Angular. Server-side rendering aman karena kamera dan model baru aktif di browser.</p>
     <h3>Berapa ukuran unduhan agar jalan offline?</h3>
     <p>Total aset model dan runtime sekitar 7,1 MB terkompresi brotli, diunduh sekali lalu disimpan di Cache API browser. Setelah itu pembacaan KTP tetap jalan tanpa koneksi internet.</p>
+
+    <p class="mt-10 border-t border-line pt-6">Butuh OCR struk dan nota belanja offline di browser juga? Lihat <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="https://nota-kit.khusyasy.my.id">nota-kit</a>.</p>
   </article>
 </main>
 <script type="module">

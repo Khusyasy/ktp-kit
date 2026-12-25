@@ -80,11 +80,23 @@ Cross-Origin-Embedder-Policy: require-corp</code></pre>
   });
 &lt;/script&gt;</code></pre>
     <p>Attributes: <code>base</code> (the path from step 2), <code>lang</code> (<code>id</code> or <code>en</code>), <code>upload="false"</code> to hide the upload button, <code>min-ktp-score</code> (0-1, default 0.5) for the <code>ktp_score</code> cutoff before a retake (<code>minKtpScore</code> in React and Vue). Events: <code>ktp-result</code>, <code>ktp-state</code>, <code>ktp-error</code>. Style it with CSS variables and <code>::part()</code>, see the README.</p>
-    <h3>React</h3>
+    <h3>React and Next.js App Router</h3>
     <pre><code>npm install @ktp-kit/react
 
 import { KtpCapture } from "@ktp-kit/react";
 &lt;KtpCapture base="/ktp-kit/" onResult={r =&gt; setKtp(r)} /&gt;</code></pre>
+    <p>In Next.js, add the COOP and COEP headers in <code>next.config.mjs</code> so phone browsers run multi-threaded WebAssembly.</p>
+    <pre><code>export default {
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+      ],
+    }];
+  },
+};</code></pre>
     <h3>Vue</h3>
     <pre><code>npm install @ktp-kit/vue
 
@@ -233,6 +245,8 @@ app.post("/signup", upload.single("ktp"), (req, res) =&gt; {
     <p>Yes. Use <code>@ktp-kit/react</code>, <code>@ktp-kit/vue</code>, or the plain <code>&lt;ktp-capture&gt;</code> web component for HTML, Laravel Blade, Svelte and Angular. Server-side rendering works because the camera and models only start in the browser.</p>
     <h3>How large is the offline download?</h3>
     <p>The models and WebAssembly runtime are about 7.1 MB brotli-compressed, downloaded once and kept in the browser Cache API. After that, scanning works with no internet connection.</p>
+
+    <p class="mt-10 border-t border-line pt-6">Need offline shop receipt OCR in the browser too? See <a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="https://nota-kit.khusyasy.my.id/en">nota-kit</a>.</p>
   </article>
 </main>
 <script type="module">

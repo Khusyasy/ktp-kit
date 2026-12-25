@@ -27,7 +27,7 @@
     "vue": ">=3.3"
   },
   "scripts": {
-    "prepack": "cp ../../LICENSE ../../NOTICE ."
+    "prepack": "node -e \"const fs=require('fs');for(const f of['LICENSE','NOTICE'])fs.copyFileSync('../../'+f,f)\""
   },
   "types": "./index.d.ts",
   "keywords": ["ktp", "e-ktp", "ocr", "ktp-ocr", "indonesia", "nik", "on-device", "client-side", "offline", "browser", "javascript", "wasm", "scanner", "vue", "vue3"]
